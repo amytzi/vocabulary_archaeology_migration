@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Games – Spidergrams</title>
+<style>
+  /* ================= GENERAL ================= */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --civ1: #d4a373; --civ2: #faedcd; --civ3: #7f4f24;
+    --mig1: #2a9d8f; --mig2: #e0f2f1; --mig3: #1b4d47;
+    --ink: #1a252f; --muted: #7f8c8d; --bg: #eef2f5;
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 2rem 1rem 4rem;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.3rem;
+    margin-bottom: .2rem;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  .global-progress {
+    max-width: 640px;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+  }
+  .global-bar {
+    height: 14px;
+    background: #dfe6ec;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: .4rem;
+  }
+  .global-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--civ1), var(--mig1));
+    border-radius: 10px;
+    transition: width .4s ease;
+  }
+
+  /* ================= SPIDERGRAM SECTIONS ================= */
+  .spidergram {
+    max-width: 1300px;
+    margin: 0 auto 3rem;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.07);
+    padding: 1.6rem 1.4rem 2rem;
+  }
+  .spidergram h2 {
+    font-size: 1.5rem;
+    text-align: center;
+    padding-bottom: .6rem;
+    margin-bottom: .2rem;
+  }
+  .spidergram .theme-desc {
+    text-align: center;
+    font-style: italic;
+    color: var(--muted);
+    font-size: .9rem;
+    margin-bottom: 1.4rem;
+  }
+  #sec-civ h2 { border-bottom: 3px solid var(--civ1); }
+  #sec-mig h2 { border-bottom: 3px solid var(--mig1); }
+
+  .branch-title {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    font-weight: 700;
+    margin: 1.4rem 0 .7rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .branch-title::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: #eceff1;
+    border-radius: 2px;
+  }
+
+  /* ================= CARD GRID ================= */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    border-radius: 16px;
+    padding: 1rem;
+    background: #fbfcfd;
+    border: 2px solid #e3e9ee;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    transition: all .25s ease;
+    position: relative;
+    min-height: 170px;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0,0,0,.08); }
+  .card.solved {
+    border-color: #27ae60;
+    background: #f0fbf4;
+  }
+  .card.solved::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 10px;
+    background: #27ae60;
+    color: #fff;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: .8rem;
+  }
+  .card.lost { border-color: #e74c3c; background: #fdf2f1; }
+
+  .card-tag {
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    padding: .18rem .55rem;
+    border-radius: 20px;
+    align-self: flex-start;
+  }
+  .civ .card-tag { background: var(--civ2); color: var(--civ3); }
+  .mig .card-tag { background: var(--mig2); color: var(--mig3); }
+
+  .card h3 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .card h3.hidden-word { color: #b0bec5; font-style: italic; letter-spacing: 2px; }
+
+  .card-body {
+    font-size: .8rem;
+    color: #546e7a;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    justify-content: center;
+  }
+
+  /* ================= SHARED GAME ELEMENTS ================= */
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: .4rem .8rem;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--civ1); color: #fff; }
+  .civ .btn-primary { background: var(--civ1); }
+  .mig .btn-primary { background: var(--mig1); }
+  .btn-ghost { background: #eceff1; color: var(--ink); }
+  .btn-ghost:hover { background: #dfe4e8; }
+  .btn-green { background: #27ae60; color: #fff; }
+  .btn-red { background: #e74c3c; color: #fff; }
+  .btn-small { padding: .3rem .6rem; font-size: .72rem; }
+
+  input[type=text] {
+    width: 100%;
+    padding: .45rem .6rem;
+    border: 2px solid #d5dbdb;
+    border-radius: 9px;
+    font-size: .85rem;
+    font-family: inherit;
+    outline: none;
+    transition: border .2s;
+  }
+  input[type=text]:focus { border-color: var(--mig1); }
+
+  .msg { font-size: .75rem; font-weight: 600; min-height: 1.1em; }
+  .msg.ok { color: #27ae60; }
+  .msg.bad { color: #e74c3c; }
+
+  /* --- Hangman --- */
+  .hangman-slots {
+    display: flex; flex-wrap: wrap; gap: .3rem;
+    justify-content: center;
+  }
+  .slot {
+    width: 18px; height: 26px;
+    border-bottom: 2px solid #607d8b;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: .85rem;
+    text-transform: uppercase;
+  }
+  .slot.gap { border-bottom: none; width: 6px; }
+  .slot.show { color: #27ae60; border-bottom-color: #27ae60; }
+  .keys { display: flex; flex-wrap: wrap; gap: .22rem; justify-content: center; }
+  .key {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid #cfd8dc;
+    background: #fff;
+    font-size: .62rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .key:hover:not(:disabled) { background: #e8f0fe; }
+  .key:disabled { cursor: not-allowed; }
+  .key.right { background: #27ae60; border-color: #27ae60; color: #fff; }
+  .key.wrong { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+
+  /* --- Unscramble --- */
+  .scramble-box {
+    display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center;
+  }
+  .scramble-letter {
+    width: 26px; height: 30px;
+    background: #fff;
+    border: 2px solid #cfd8dc;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .scramble-letter:hover { border-color: var(--civ1); }
+  .scramble-letter.used { opacity: .25; pointer-events: none; }
+  .scramble-build {
+    min-height: 34px;
+    border: 2px dashed #cfd8dc;
+    border-radius: 8px;
+    padding: .2rem .4rem;
+    display: flex; flex-wrap: wrap; gap: .2rem;
+    align-items: center;
+    justify-content: center;
+    background: #fafbfc;
+  }
+  .scramble-build span {
+    font-weight: 700; font-size: .85rem;
+    text-transform: uppercase;
+  }
+
+  /* --- Anagrams (typed) --- */
+  .anagram-hint {
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: .9rem;
+    color: #78909c;
+    text-transform: uppercase;
+  }
+
+  /* --- MCQ / choose --- */
+  .choices { display: flex; flex-direction: column; gap: .35rem; }
+  .choice {
+    text-align: left;
+    padding: .4rem .6rem;
+    border-radius: 8px;
+    border: 2px solid #e0e5e9;
+    background: #fff;
+    font-size: .78rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .choice:hover:not(:disabled) { border-color: var(--civ1); background: #fff8ef; }
+  .mig .choice:hover:not(:disabled) { border-color: var(--mig1); background: #effaf8; }
+  .choice.right { border-color: #27ae60; background: #eafaf1; }
+  .choice.wrong { border-color: #e74c3c; background: #fdf2f1; }
+  .choice:disabled { cursor: not-allowed; }
+
+  /* --- Word search style tap --- */
+  .tap-letters {
+    display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center;
+  }
+  .tap-letter {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 1.5px solid #cfd8dc; border-radius: 5px;
+    font-size: .72rem; font-weight: 700; cursor: pointer;
+  }
+  .tap-letter.sel { background: var(--civ1); color: #fff; border-color: var(--civ1); }
+  .mig .tap-letter.sel { background: var(--mig1); border-color: var(--mig1); }
+
+  /* --- Odd one out --- */
+  .odd-list { display: flex; flex-direction: column; gap: .3rem; }
+  .odd-item {
+    padding: .35rem .6rem; border-radius: 8px;
+    border: 2px solid #e0e5e9; background: #fff;
+    font-size: .78rem; cursor: pointer; font-family: inherit;
+    text-align: left;
+  }
+  .odd-item:hover:not(:disabled) { background: #f5f7f8; }
+  .odd-item.right { border-color: #27ae60; background: #eafaf1; }
+  .odd-item.wrong { border-color: #e74c3c; background: #fdf2f1; }
+
+  /* --- Sentence fill --- */
+  .sentence { font-size: .8rem; line-height: 1.6; }
+  .blank-input {
+    display: inline-block;
+    width: 110px;
+    border: none;
+    border-bottom: 2px solid var(--civ1);
+    font-size: .8rem;
+    font-family: inherit;
+    padding: 0 .2rem;
+    outline: none;
+    text-align: center;
+    background: transparent;
+  }
+  .mig .blank-input { border-bottom-color: var(--mig1); }
+
+  /* --- Category sorter --- */
+  .sorter-btns { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; }
+  .sort-btn {
+    padding: .35rem .7rem; border-radius: 8px;
+    border: 2px solid #cfd8dc; background: #fff;
+    font-size: .72rem; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .sort-btn:hover:not(:disabled) { border-color: var(--civ1); }
+  .sort-btn.right { background: #27ae60; color: #fff; border-color: #27ae60; }
+  .sort-btn.wrong { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+
+  /* --- Responsive --- */
+  @media (max-width: 520px) {
+    .card-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Vocabulary Games</h1>
+<p class="subtitle">Every word is its own mini‑game — solve them all!</p>
+
+<div class="global-progress">
+  <strong id="global-label">0 / 0 words solved</strong>
+  <div class="global-bar"><div class="global-fill" id="global-fill"></div></div>
+</div>
+
+<!-- ================= CIVILISATIONS ================= -->
+<section class="spidergram" id="sec-civ">
+  <h2>Civilisations &amp; Archaeology</h2>
+  <p class="theme-desc">Uncovering the Past</p>
+  <div id="grid-civ" class="civ"></div>
+</section>
+
+<!-- ================= MIGRATION ================= -->
+<section class="spidergram" id="sec-mig">
+  <h2>Migration &amp; Multiculturalism</h2>
+  <p class="theme-desc">Society and Immigration</p>
+  <div id="grid-mig" class="mig"></div>
+</section>
+
+<script>
+/* =========================================================================
+   DATA — every word from both spidergrams, each with a game type
+   ========================================================================= */
+const DATA = {
+  civ: [
+    { branch: 'The Process', word: 'DIG',       game: 'hangman'   },
+    { branch: 'The Process', word: 'UNEARTH',   game: 'mcq',   q: 'What does an archaeologist do to find buried objects?',
+      options: ['Unearth', 'Damage', 'Exhibit', 'Settle'], answer: 'Unearth' },
+    { branch: 'The Process', word: 'FIELDWORK', game: 'scramble'  },
+
+    { branch: 'People & Places', word: 'SETTLEMENT', game: 'anagram' },
+    { branch: 'People & Places', word: 'RUINS',      game: 'tap',    letters: 'S N I U R' },
+    { branch: 'People & Places', word: 'SITE',       game: 'hangman' },
+    { branch: 'People & Places', word: 'ANCESTORS',  game: 'mcq', q: 'Who are the people who lived in the past, from whom we descend?',
+      options: ['Ancestors', 'Citizens', 'Settlers', 'Vessels'], answer: 'Ancestors' },
+
+    { branch: 'Objects Found', word: 'ARTIFACT',   game: 'sentence',
+      sentence: 'A coin or a knife blade found in the soil is an ancient ___.' },
+    { branch: 'Objects Found', word: 'MANUSCRIPTS', game: 'scramble' },
+    { branch: 'Objects Found', word: 'FRAGMENTS',  game: 'anagram' },
+    { branch: 'Objects Found', word: 'VESSELS',    game: 'tap', letters: 'S L E S S E V' },
+    { branch: 'Objects Found', word: 'RELICS',     game: 'hangman' },
+
+    { branch: 'The Outcome', word: 'EXHIBITS', game: 'mcq', q: 'Where do ancient objects end up for the public to see?',
+      options: ['Exhibits', 'Fragments', 'Ruins', 'Fieldwork'], answer: 'Exhibits' },
+    { branch: 'The Outcome', word: 'DAMAGE',   game: 'odd', wordList: ['DAMAGE','DIG','UNEARTH','EXHIBIT'] },
+  ],
+
+  mig: [
+    { branch: 'Movement & Demographics', word: 'MIGRATION',  game: 'scramble' },
+    { branch: 'Movement & Demographics', word: 'IMMIGRATION', game: 'anagram' },
+    { branch: 'Movement & Demographics', word: 'CITIZENS',   game: 'hangman' },
+    { branch: 'Movement & Demographics', word: 'ETHNICITY',  game: 'mcq', q: 'Which word relates to a person’s cultural background?',
+      options: ['Ethnicity', 'Heritage', 'Citizen', 'Settlement'], answer: 'Ethnicity' },
+    { branch: 'Movement & Demographics', word: 'ANCESTRY',   game: 'sentence',
+      sentence: 'People take pride in their ___ — the family line they come from.' },
+
+    { branch: 'Challenges & Negatives', word: 'PREJUDICE',     game: 'hangman' },
+    { branch: 'Challenges & Negatives', word: 'INTOLERANCE',   game: 'scramble' },
+    { branch: 'Challenges & Negatives', word: 'DISCRIMINATION', game: 'anagram' },
+    { branch: 'Challenges & Negatives', word: 'RACISM',        game: 'tap', letters: 'C S I M A R' },
+    { branch: 'Challenges & Negatives', word: 'SUFFERING',     game: 'mcq', q: 'What did the Windrush generation face because of a labour shortage?',
+      options: ['Suffering', 'Harmony', 'Heritage', 'Fieldwork'], answer: 'Suffering' },
+
+    { branch: 'Positive Goals', word: 'RACIAL HARMONY',              game: 'sentence',
+      sentence: 'Canada’s experience proves that ___ is an achievable goal.' },
+    { branch: 'Positive Goals', word: 'CROSS-CULTURAL UNDERSTANDING', game: 'anagram' },
+    { branch: 'Positive Goals', word: 'SHARED IDENTITY',             game: 'mcq', q: 'What did the immigrants develop among themselves over time?',
+      options: ['A shared identity', 'A labour shortage', 'A settlement', 'Fieldwork'], answer: 'A shared identity' },
+    { branch: 'Positive Goals', word: 'SENSE OF COMMUNITY',          game: 'hangman' },
+    { branch: 'Positive Goals', word: 'HERITAGE',                    game: 'tap', letters: 'H E R I T A G E' },
+  ]
+};
+
+/* Flat list for progress + word lookup */
+const ALL = [];
+Object.keys(DATA).forEach(key => DATA[key].forEach((item, i) => {
+  item.section = key; item.id = key + '-' + i; item.solved = false;
+  ALL.push(item);
+}));
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+/* =========================================================================
+   HELPERS
+   ========================================================================= */
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function markSolved(item) {
+  item.solved = true;
+  const card = document.getElementById('card-' + item.id);
+  if (card) card.classList.add('solved');
+  updateProgress();
+}
+
+function updateProgress() {
+  const solved = ALL.filter(i => i.solved).length;
+  document.getElementById('global-label').textContent = solved + ' / ' + ALL.length + ' words solved';
+  document.getElementById('global-fill').style.width = (solved / ALL.length * 100) + '%';
+}
+
+/* =========================================================================
+   GAME BUILDERS — each returns a DOM node for the card body
+   ========================================================================= */
+
+/* ---------- HANGMAN ---------- */
+function buildHangman(item) {
+  const wrap = el('div', 'card-body');
+  const word = item.word.replace(/\s+/g, '');
+  let guessed = [], lives = 6, done = false;
+
+  const slots = el('div', 'hangman-slots');
+  const keys = el('div', 'keys');
+  const msg = el('div', 'msg');
+
+  function draw() {
+    slots.innerHTML = '';
+    item.word.split('').forEach(ch => {
+      const s = el('span', 'slot');
+      if (ch === ' ') s.classList.add('gap');
+      else {
+        if (guessed.includes(ch) || done) { s.textContent = ch; s.classList.add('show'); }
+      }
+      slots.appendChild(s);
+    });
+
+    keys.innerHTML = '';
+    ALPHABET.forEach(L => {
+      const k = el('button', 'key', L);
+      if (guessed.includes(L)) {
+        k.disabled = true;
+        k.classList.add(word.includes(L) ? 'right' : 'wrong');
+      }
+      k.onclick = () => {
+        if (done) return;
+        guessed.push(L);
+        if (!word.includes(L)) lives--;
+        if (word.split('').every(c => guessed.includes(c))) { done = true; msg.textContent = '🎉 Solved!'; msg.className = 'msg ok'; markSolved(item); }
+        else if (lives <= 0) { done = true; msg.textContent = '❌ Word: ' + item.word; msg.className = 'msg bad'; }
+        else msg.textContent = lives + ' lives left';
+        draw();
+      };
+      keys.appendChild(k);
+    });
+  }
+  msg.textContent = 'Guess the word';
+  draw();
+  wrap.append(slots, msg, keys);
+  return wrap;
+}
+
+/* ---------- SCRAMBLE (click letters to build) ---------- */
+function buildScramble(item) {
+  const wrap = el('div', 'card-body');
+  const target = item.word.replace(/\s+/g, '').toUpperCase();
+  const letters = target.split('').sort(() => Math.random() - .5);
+  let built = [], done = false;
+
+  const box = el('div', 'scramble-box');
+  const buildBox = el('div', 'scramble-build');
+  const msg = el('div', 'msg');
+
+  function draw() {
+    box.innerHTML = '';
+    letters.forEach((ch, i) => {
+      const b = el('button', 'scramble-letter', ch);
+      if (built.some(b2 => b2.i === i)) b.classList.add('used');
+      b.onclick = () => {
+        if (done || built.some(b2 => b2.i === i)) return;
+        built.push({ i, ch });
+        check();
+        draw();
+      };
+      box.appendChild(b);
+    });
+
+    buildBox.innerHTML = '';
+    built.forEach((b, idx) => {
+      const s = el('span', '', b.ch);
+      s.style.cursor = 'pointer';
+      s.title = 'Click to remove';
+      s.onclick = () => { if (done) return; built.splice(idx, 1); draw(); };
+      buildBox.appendChild(s);
+    });
+  }
+
+  function check() {
+    const guess = built.map(b => b.ch).join('');
+    if (guess.length === target.length) {
+      if (guess === target) { done = true; msg.textContent = '🎉 Solved!'; msg.className = 'msg ok'; markSolved(item); }
+      else { msg.textContent = 'Not quite… try again'; msg.className = 'msg bad'; setTimeout(() => { built = []; draw(); msg.textContent = ''; }, 900); }
+    }
+  }
+
+  draw();
+  wrap.append(buildBox, box, msg);
+  return wrap;
+}
+
+/* ---------- ANAGRAM (type the word) ---------- */
+function buildAnagram(item) {
+  const wrap = el('div', 'card-body');
+  const target = item.word.replace(/\s+/g, '').toUpperCase();
+  const shuffled = target.split('').sort(() => Math.random() - .5).join(' ');
+  let done = false;
+
+  const hint = el('div', 'anagram-hint', shuffled);
+  const input = el('input');
+  input.type = 'text';
+  input.placeholder = 'Type the word…';
+  const btn = el('button', 'btn btn-primary btn-small', 'Check');
+  const msg = el('div', 'msg');
+
+  function check() {
+    if (done) return;
+    const val = input.value.replace(/\s+/g, '').toUpperCase();
+    if (val === target) { done = true; msg.textContent = '🎉 Correct!'; msg.className = 'msg ok'; input.disabled = true; btn.disabled = true; markSolved(item); }
+    else { msg.textContent = 'Try again'; msg.className = 'msg bad'; }
+  }
+  btn.onclick = check;
+  input.onkeydown = e => { if (e.key === 'Enter') check(); };
+
+  wrap.append(hint, input, btn, msg);
+  return wrap;
+}
+
+/* ---------- MCQ ---------- */
+function buildMCQ(item) {
+  const wrap = el('div', 'card-body');
+  const q = el('div', '', item.q);
+  q.style.fontWeight = '600'; q.style.fontSize = '.78rem';
+  const choices = el('div', 'choices');
+  let done = false;
+
+  item.options.forEach(opt => {
+    const b = el('button', 'choice', opt);
+    b.onclick = () => {
+      if (done) return;
+      if (opt === item.answer) { b.classList.add('right'); done = true; markSolved(item); }
+      else { b.classList.add('wrong'); b.disabled = true; }
+    };
+    choices.appendChild(b);
+  });
+
+  wrap.append(q, choices);
+  return wrap;
+}
+
+/* ---------- TAP LETTERS IN ORDER ---------- */
+function buildTap(item) {
+  const wrap = el('div', 'card-body');
+  const target = item.word.replace(/\s+/g, '').toUpperCase();
+  const pool = item.letters.toUpperCase().split(' ').filter(Boolean);
+  let next = 0, done = false;
+
+  const row = el('div', 'tap-letters');
+  const msg = el('div', 'msg', 'Tap the letters in order');
+  const usedIdx = new Set();
+
+  function draw() {
+    row.innerHTML = '';
+    pool.forEach((ch, i) => {
+      const b = el('button', 'tap-letter', ch);
+      if (usedIdx.has(i)) b.classList.add('sel');
+      b.onclick = () => {
+        if (done || usedIdx.has(i)) return;
+        if (ch === target[next]) {
+          usedIdx.add(i);
+          b.classList.add('sel');
+          next++;
+          if (next === target.length) { done = true; msg.textContent = '🎉 Solved!'; msg.className = 'msg ok'; markSolved(item); }
+        } else {
+          msg.textContent = 'Wrong letter — try again'; msg.className = 'msg bad';
+          usedIdx.clear(); next = 0;
+          setTimeout(draw, 500);
+        }
+      };
+      row.appendChild(b);
+    });
+  }
+  draw();
+  wrap.append(msg, row);
+  return wrap;
+}
+
+/* ---------- SENTENCE FILL ---------- */
+function buildSentence(item) {
+  const wrap = el('div', 'card-body');
+  const target = item.word.replace(/\s+/g, '').toUpperCase();
+  let done = false;
+
+  const sentence = el('div', 'sentence');
+  sentence.innerHTML = item.sentence.replace('___',
+    '<input class="blank-input" type="text" placeholder="…">');
+  const input = sentence.querySelector('.blank-input');
+  const btn = el('button', 'btn btn-primary btn-small', 'Check');
+  const msg = el('div', 'msg');
+
+  function check() {
+    if (done) return;
+    const val = input.value.replace(/\s+/g, '').toUpperCase();
+    if (val === target) {
+      done = true; input.disabled = true; btn.disabled = true;
+      input.style.color = '#27ae60';
+      msg.textContent = '🎉 Correct!'; msg.className = 'msg ok';
+      markSolved(item);
+    } else {
+      msg.textContent = 'Not quite — try again'; msg.className = 'msg bad';
+    }
+  }
+  btn.onclick = check;
+  input.onkeydown = e => { if (e.key === 'Enter') check(); };
+  wrap.append(sentence, btn, msg);
+  return wrap;
+}
+
+/* ---------- ODD ONE OUT ---------- */
+function buildOdd(item) {
+  const wrap = el('div', 'card-body');
+  const note = el('div', '', 'Which word does NOT belong to this category?');
+  note.style.fontSize = '.75rem'; note.style.fontWeight = '600';
+  const list = el('div', 'odd-list');
+  let done = false;
+
+  const shuffled = item.wordList.slice().sort(() => Math.random() - .5);
+  shuffled.forEach(w => {
+    const b = el('button', 'odd-item', w);
+    b.onclick = () => {
+      if (done) return;
+      if (w === 'DAMAGE') { b.classList.add('right'); done = true; markSolved(item); }
+      else { b.classList.add('wrong'); b.disabled = true; }
+    };
+    list.appendChild(b);
+  });
+
+  wrap.append(note, list);
+  return wrap;
+}
+
+/* ---------- FACTORY ---------- */
+function buildGame(item) {
+  switch (item.game) {
+    case 'hangman':  return buildHangman(item);
+    case 'scramble': return buildScramble(item);
+    case 'anagram':  return buildAnagram(item);
+    case 'mcq':      return buildMCQ(item);
+    case 'tap':      return buildTap(item);
+    case 'sentence': return buildSentence(item);
+    case 'odd':      return buildOdd(item);
+  }
+}
+
+/* =========================================================================
+   RENDER A SECTION
+   ========================================================================= */
+function renderSection(sectionKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  let lastBranch = null;
+
+  DATA[sectionKey].forEach(item => {
+    if (item.branch !== lastBranch) {
+      const title = el('div', 'branch-title', item.branch);
+      grid.appendChild(title);
+      lastBranch = item.branch;
+    }
+
+    const card = el('div', 'card');
+    card.id = 'card-' + item.id;
+
+    const tag = el('div', 'card-tag', item.game.toUpperCase());
+    const h3 = el('h3', '', item.word);
+    // Hide the answer until solved for most games (MCQ & odd already reveal options)
+    if (item.game !== 'mcq' && item.game !== 'odd') {
+      h3.classList.add('hidden-word');
+      h3.textContent = item.word.replace(/[A-Za-z]/g, '•').replace(/\s/g, ' ');
+    }
+
+    card.append(tag, h3, buildGame(item));
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+renderSection('civ', 'grid-civ');
+renderSection('mig', 'grid-mig');
+updateProgress();
+</script>
+
+</body>
+</html>
